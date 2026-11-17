@@ -1,0 +1,141 @@
+/* Shared utilities own layout and type; these are homepage-specific
+   composition rules, compound links and the fluid title scale. */
+@layer components {
+  .layout-home { @apply max-w-none p-0; }
+
+  .home-hero { @apply relative isolate overflow-hidden; }
+  .home-hero::before {
+    @apply pointer-events-none absolute inset-0 -z-1;
+    content: "";
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--line) 75%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--line) 75%, transparent) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image:
+      radial-gradient(ellipse 58% 64% at 60% 36%, black, transparent 72%),
+      linear-gradient(to right, transparent, black 10%, black 90%, transparent),
+      linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+    mask-composite: intersect;
+    -webkit-mask-composite: source-in;
+  }
+
+  .home-mark { @apply relative isolate; }
+  .home-mark::before {
+    @apply pointer-events-none absolute left-1/2 top-1/2 -z-1 aspect-square w-[min(22rem,110%)] -translate-x-1/2 -translate-y-1/2 rounded-full;
+    content: "";
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--brand) 12%, transparent), transparent);
+  }
+
+  .home-brand { @apply text-[clamp(2.6rem,5vw,3.8rem)] font-bold leading-[1.1] tracking-[-0.02em]; }
+  .home-title {
+    @apply text-[clamp(2.25rem,4.3vw,3.5rem)] font-bold leading-[1.15] tracking-[-0.4px];
+  }
+  html[lang="zh-Hans"] .home-title { @apply font-semibold leading-[1.22] tracking-normal; }
+
+  .home-title-accent {
+    @apply text-accent;
+  }
+
+  .home-content a { @apply no-underline; }
+  .home-actions > a { @apply inline-flex rounded-xs; }
+  .home-meta a { @apply link-underline whitespace-nowrap; }
+  .home-feature-icon [stroke-width] { stroke-width: 1.75; }
+  .home-feature-icon {
+    transition: color 220ms ease;
+  }
+  .home-feature-title {
+    color: var(--heading);
+    transition: color 220ms ease;
+  }
+  .home-features article:has(.home-more a:is(:hover, :focus-visible)) {
+    .home-feature-title {
+      color: var(--accent);
+    }
+    .home-feature-icon {
+      color: var(--accent-hover);
+    }
+  }
+
+  .home-primary {
+    @apply bg-(--button) text-(--button-text);
+  }
+  .home-secondary {
+    @apply border-line text-heading;
+  }
+
+  a:is(:hover, :focus-visible) > .home-primary { @apply bg-(--button-hover); }
+  a:is(:hover, :focus-visible) > .home-secondary {
+    @apply border-muted/60 bg-black/4 dark:bg-white/6;
+  }
+
+  .home-content a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  .home-command {
+    @apply my-0 flex min-h-11 max-w-full items-center gap-1 rounded-sm border border-line bg-code-block px-1.5 py-0.5;
+    width: fit-content;
+  }
+  .home-command-pre {
+    @apply m-0 min-w-0 flex-1 overflow-x-auto border-0 bg-transparent px-2.5 py-1.5 font-mono text-[0.8125rem] leading-snug text-ink;
+    scrollbar-width: none;
+  }
+  .home-command-code {
+    @apply block w-max whitespace-pre bg-transparent p-0 font-mono text-[0.8125rem];
+  }
+  .home-command-code::before {
+    content: "$ ";
+    @apply select-none text-accent;
+  }
+  .home-command-windows {
+    display: none;
+  }
+  html.windows .home-command-unix {
+    display: none;
+  }
+  html.windows .home-command-windows {
+    display: block;
+  }
+  .home-command-windows .home-command-code::before {
+    content: "> ";
+  }
+
+  .home-more a {
+    @apply relative inline-flex items-center gap-[0.35rem] text-accent;
+    transition: color 200ms ease;
+  }
+
+  .home-more a > span {
+    @apply link-underline;
+  }
+
+  .home-more a:is(:hover, :focus-visible) {
+    color: var(--accent-hover);
+  }
+
+  .home-more a:is(:hover, :focus-visible) > span {
+    color: var(--accent-hover);
+    background-size: 100% 2px, 100% 1px;
+  }
+
+  .home-more .ui-icon {
+    @apply size-[0.85rem];
+    transition: translate 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .home-more a:is(:hover, :focus-visible) .ui-icon {
+    @apply translate-x-[3px];
+  }
+  /* Native math should remain readable inside the narrower capability strip. */
+  .home-capability-body { @apply overflow-x-auto; }
+
+  @media (width < theme(--breakpoint-sm)) {
+    .home-brand { font-size: clamp(2.35rem, 10vw, 3.1rem); }
+    .home-title { font-size: clamp(1.75rem, 8vw, 3.1rem); }
+    html[lang="zh-Hans"] .home-title {
+      font-size: clamp(1.8rem, 8vw, 2.6rem);
+    }
+    .home-command { width: 100%; }
+  }
+}

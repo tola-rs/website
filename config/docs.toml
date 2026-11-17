@@ -1,0 +1,26 @@
+[modules.docs.options]
+logo = "static/brand/logo.svg"
+favicon = "static/brand/favicon.svg"
+repository = "https://github.com/tola-rs/tola-ssg"
+site-repository = "https://github.com/tola-rs/website"
+versions = { tola = "0.8.3" }
+version-labels = { tola = "Tola" }
+copyright = { years = "2025–2026", holder = "KawaYww", url = "https://github.com/kawayww", contributors = "https://github.com/tola-rs/website/graphs/contributors?all=1" }
+docs-groups = ["start", "concepts", "guides", "extend", "reference"]
+nav-pages = ["/themes/"]
+blog-feed = "always"
+font = "Noto Sans SC"
+
+[modules.docs.options.messages.en.docs]
+groups = { start = "Start", concepts = "Concepts", guides = "Guides", extend = "Extend", reference = "Reference", "/docs/guides/navigation/" = "Navigation", "/docs/guides/typst/" = "Typst", "/docs/guides/frontend/" = "Frontend", "/docs/guides/publishing/" = "Publishing", "/docs/reference/config/typst/" = "[typst]" }
+sidebar-titles = { "/docs/" = "Overview", "/docs/reference/config/" = "Configuration index", "/docs/reference/packages/" = "Package index", "/docs/reference/scripts/" = "Script index" }
+
+[modules.docs.options.messages.en.blog]
+feed-description = "News and development notes from Tola."
+
+[modules.docs.options.messages.zh-Hans.docs]
+groups = { start = "开始使用", concepts = "核心概念", guides = "建站指南", extend = "扩展开发", reference = "参考手册", "/docs/guides/navigation/" = "页面导航", "/docs/guides/typst/" = "Typst 排版", "/docs/guides/frontend/" = "前端资源", "/docs/guides/publishing/" = "数据发布", "/docs/reference/config/typst/" = "[typst]" }
+sidebar-titles = { "/docs/" = "文档总览", "/docs/reference/config/" = "配置索引", "/docs/reference/packages/" = "内置包索引", "/docs/reference/scripts/" = "脚本索引" }
+
+[modules.docs.options.messages.zh-Hans.blog]
+feed-description = "Tola 的项目动态与开发记录。"

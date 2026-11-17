@@ -1,0 +1,100 @@
+min-tola-version = "0.8.3"
+
+[typst]
+entry = "lib.typ"
+fonts = ["typst-fonts"]
+
+[build]
+entry = "site.typ"
+
+[modules.tailwind]
+git = { url = "https://github.com/tola-rs/modules.git", subdir = "tailwind" }
+enabled-by = "styles"
+
+[modules.tailwind.options]
+input = "styles/site.css"
+minify = true
+dev = "reuse"
+
+[options]
+docs-section = "docs"
+docs-groups = []
+nav-pages = []
+blog-feed = "auto"
+font = "Libertinus Serif"
+typescript = true
+styles = true
+
+[options.search]
+enabled = true
+dev = "skip"
+
+[options.resize-images]
+format = "webp"
+quality = 80
+widths = []
+background = ""
+
+[commands.setup]
+argv = ["npm", "--prefix", "{module}", "ci"]
+help = "Install the theme's Node.js dependencies"
+
+[commands.check]
+argv = ["npm", "--prefix", "{module}", "run", "check"]
+help = "Type-check the browser scripts and search previews"
+
+[commands.guide]
+skill = "README.md"
+help = "Read the theme's authoring guide"
+
+[assets]
+trees = [{ source = "assets", url-prefix = "/" }]
+
+[icons.collections.ui]
+source-type = "remote-json"
+preset = "lucide"
+version = "1.2.154"
+
+[[hooks.before-build]]
+name = "branding"
+nu = "tools/branding.nu"
+args = ["prepare"]
+dev = "reuse"
+rerun-on = { include = ["typst-fonts", "tools/branding.nu", { project = "**" }], exclude = [{ project = ".git" }, { project = ".jj" }, { project = ".tola" }, { project = ".tola-build.lock" }, { project = "content" }, { project = "generated" }, { project = "public" }, { project = "**/node_modules/**" }] }
+generates = ["generated/{name}/brand"]
+
+[[hooks.generate-outputs]]
+name = "branding"
+nu = "tools/branding.nu"
+args = ["publish"]
+dev = "reuse"
+rerun-on = { include = [{ project = "generated/{name}/brand" }] }
+outputs = [{ tree = "_tola-modules/{name}/brand" }]
+
+[[hooks.before-build]]
+name = "typescript"
+enabled-by = "typescript"
+nu = "tools/browser.nu"
+args = ["bundle"]
+dev = "reuse"
+rerun-on = { include = ["typescript-sources", "tools/browser.nu", "package.json", "package-lock.json"] }
+generates = ["generated/{name}/typescript-output"]
+
+[[hooks.generate-outputs]]
+name = "search"
+enabled-by = "search.enabled"
+nu = "tools/browser.nu"
+args = ["search"]
+dev = { option = "search.dev" }
+rerun-on = { include = ["tools/browser.nu", "tools/search-previews.ts", "typescript-sources/shared/search-preview.ts", "package.json", "package-lock.json"] }
+outputs = [{ tree = "_tola-modules/{name}/pagefind" }, { tree = "_tola-modules/{name}/search-previews" }]
+
+# Publish the scripts the before-build hook generated as browser assets.
+[[hooks.generate-outputs]]
+name = "scripts"
+enabled-by = "typescript"
+nu = "tools/browser.nu"
+args = ["publish"]
+dev = "reuse"
+rerun-on = { include = ["tools/browser.nu", { project = "generated/{name}/typescript-output" }] }
+outputs = [{ tree = "_tola-modules/{name}/scripts" }]

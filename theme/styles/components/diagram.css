@@ -1,0 +1,13 @@
+@layer components {
+  .mermaid-diagram {
+    @apply my-6 overflow-x-auto rounded-md border border-line/60 bg-canvas px-4 py-4;
+  }
+  .mermaid-diagram img {
+    @apply mx-auto block h-auto max-w-none;
+  }
+  .mermaid-diagram .diagram-dark { display: none; }
+  @variant dark {
+    .mermaid-diagram .diagram-light { display: none; }
+    .mermaid-diagram .diagram-dark { display: block; }
+  }
+}

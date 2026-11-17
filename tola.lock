@@ -1,0 +1,22 @@
+[modules.docs]
+path = "theme"
+tree_sha256 = "3a25221b3c61707bb3ff70809fa1398c1a05b7085b46956816b1e009515ed53c"
+
+[modules.docs.modules.tailwind]
+git = "https://github.com/tola-rs/modules.git"
+subdir = "tailwind"
+commit = "1547c6bfdc7a3a46ef283e9bb6cbc1d8d5df2519"
+tree_sha256 = "87b6f97d316f1fe343ea7d8e7616196a985fa802a5cd2f6c1a61b4a1a93295a1"
+
+[packages."@preview/merman"]
+version = "0.5.0"
+tree_sha256 = "fb6a609168e6719c6eb27cd1fc79b7f4f5d6b864e40f60a3abf87004610a40c0"
+
+[icons."modules/docs/ui"]
+url = "https://registry.npmjs.org/@iconify-json/lucide/-/lucide-1.2.154.tgz"
+sha256 = "2e713e58751aba7e787b7ab1162fc0ba787b9e46840ad40fd4211721a954b1e6"
+size = 672454
+
+[icons."modules/docs/ui".source.preset]
+preset = "lucide"
+version = "1.2.154"

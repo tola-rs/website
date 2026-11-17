@@ -1,0 +1,93 @@
+/* Browser cascade order is explicit; utilities can override shared components. */
+@layer theme, base, typography, components, utilities;
+@import "tailwindcss" source(none);
+@import "./fonts.css";
+@import "./theme.css";
+@import "./base.css";
+@import "./components/layout.css";
+@import "./components/navigation.css";
+@import "./components/prose.css";
+@import "./components/link-preview.css";
+@import "./components/diagram.css";
+@import "./components/frame.css";
+@import "./components/code.css";
+@import "./components/controls.css";
+@import "./components/header.css";
+@import "./components/home.css";
+@import "./components/docs.css";
+@import "./components/search.css";
+
+@source "../**/*.typ";
+@source "../typescript-sources/**/*.ts";
+@plugin "@tailwindcss/typography" {
+  className: prose-defaults;
+}
+
+@layer typography {
+  .prose { @apply prose-defaults; }
+}
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --breakpoint-xs: 28rem;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-docs: 60rem;
+  --breakpoint-toc: 80rem;
+  --container-reading: 74ch;
+  --container-site: 90rem;
+  --container-docs: 96rem;
+  --container-page: 76rem;
+  --container-blog: 70rem;
+  --spacing-mobile-gutter: 1.25rem;
+  --spacing-docs-gutter: clamp(2rem, 2.25vw, 2.25rem);
+}
+
+@theme inline {
+  --color-canvas: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--text);
+  --color-heading: var(--heading);
+  --color-inline-code: var(--inline-code-bg);
+  --color-code-ink: var(--inline-code-text);
+  --color-code-block: var(--code-block-bg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+}
+
+@custom-variant dark {
+  &:where(:root:has(> head > meta[name="color-scheme"][content="dark"]), :root:has(> head > meta[name="color-scheme"][content="dark"]) *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:has(> head > meta[name="color-scheme"][content="light dark"]), :root:has(> head > meta[name="color-scheme"][content="light dark"]) *) {
+      @slot;
+    }
+  }
+}
+
+@utility panel-surface {
+  @apply rounded-none border border-line bg-canvas text-ink;
+}
+
+@utility link-underline {
+  @apply text-accent no-underline;
+  padding-block-end: 0.12em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background-image:
+    linear-gradient(var(--accent-hover) 0 0),
+    linear-gradient(color-mix(in srgb, var(--accent) 48%, transparent) 0 0);
+  background-position: 0 100%, 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 2px, 100% 1px;
+  transition:
+    color 200ms ease,
+    background-size 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  &:is(:hover, :focus-visible) {
+    color: var(--accent-hover);
+    background-size: 100% 2px, 100% 1px;
+  }
+}
