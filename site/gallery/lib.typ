@@ -17,9 +17,10 @@
   let media_attrs = (
     href: theme.demo,
     rel: "noreferrer",
-    class: "group/preview relative block aspect-[16/10] overflow-hidden border-b border-line bg-[var(--icon-bg)] focus-visible:z-1 focus-visible:-outline-offset-3",
+    class: "group/preview relative block aspect-[16/10] overflow-hidden border-b border-line bg-[var(--icon-bg)] no-underline focus-visible:z-1 focus-visible:-outline-offset-3",
     "aria-label": t.preview + ": " + theme.name,
   )
+  let link_class = "inline-flex items-center text-accent no-underline"
 
   html.elem("article", attrs: card_attrs)[
     #html.elem("a", attrs: media_attrs)[
@@ -42,21 +43,17 @@
         #html.a(
           href: theme.repo,
           rel: "noreferrer",
-          class: "inline-flex items-center gap-1.5 text-accent no-underline hover:underline",
-        )[
-          #theme.name
-          #icon("arrow-up-right", class: "size-3.5")
-        ]
+          class: link_class + " gap-1.5",
+          html.span(class: "link-underline", theme.name) + icon("arrow-up-right", class: "size-3.5"),
+        )
       ]
       #html.p(class: "m-0 mt-1 text-sm")[
         #html.a(
           href: theme.demo,
           rel: "noreferrer",
-          class: "inline-flex items-center gap-1 text-accent no-underline hover:underline",
-        )[
-          #t.visit
-          #icon("arrow-up-right", class: "size-3.5")
-        ]
+          class: link_class + " gap-1",
+          html.span(class: "link-underline", t.visit) + icon("arrow-up-right", class: "size-3.5"),
+        )
       ]
       #html.p(class: "m-0 mt-3 text-sm leading-relaxed text-muted", theme.description)
       #html.ul(class: "m-0 mt-auto flex list-none flex-wrap gap-x-3 gap-y-1 p-0 pt-3 text-sm text-muted")[

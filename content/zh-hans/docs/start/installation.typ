@@ -18,7 +18,7 @@
 
 = 安装脚本 <script>
 
-从 GitHub Releases 自动下载当前平台的预编译二进制、校验 SHA-256 并安装到 `~/.local/bin`：
+脚本从 `releases.tola.build` 下载 Tola，校验 SHA-256 后安装到 `~/.local/bin`。
 
 #code-group(
   (
@@ -40,7 +40,8 @@
 
 支持通过环境变量自定义安装行为：
 
-- `TOLA_VERSION`：指定安装版本（例如 `TOLA_VERSION=v0.8.2`），默认获取最新正式版。
+- `TOLA_VERSION` 指定安装版本，默认获取最新正式版。
+- `TOLA_DOWNLOAD_BASE_URL` 指定镜像地址。要从 GitHub Releases 下载，把它设为 `https://github.com/tola-rs/tola-ssg/releases/download`，并指定 `TOLA_VERSION`。
 - `TOLA_INSTALL_DIR`：自定义安装目录，默认为 `~/.local/bin`。
 - `TOLA_LIBC`：Linux 下可选 `musl`（默认）或 `gnu`。
 

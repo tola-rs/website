@@ -64,6 +64,7 @@
     .heading-anchor,
     .doc-cards > a,
     .reference-exports a,
+    :where(.not-prose-defaults, .not-prose-defaults *),
     :has(> code:only-child),
     :has(> img:only-child),
     :has(> svg:only-child)

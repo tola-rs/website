@@ -18,7 +18,7 @@ This documentation targets #raw(release-tag). The single Tola binary bundles mat
 
 = Install script <script>
 
-Download the matching prebuilt binary from GitHub Releases, verify its SHA-256 checksum, and install it to `~/.local/bin`:
+The script downloads Tola from `releases.tola.build`, verifies its SHA-256 checksum, and installs it to `~/.local/bin`.
 
 #code-group(
   (
@@ -40,7 +40,8 @@ Download the matching prebuilt binary from GitHub Releases, verify its SHA-256 c
 
 Environment variables supported by the scripts:
 
-- `TOLA_VERSION`: pin a specific tag; defaults to the latest release.
+- `TOLA_VERSION` pins a specific tag. The default is the latest stable release.
+- `TOLA_DOWNLOAD_BASE_URL` selects a mirror. To use GitHub Releases, set it to `https://github.com/tola-rs/tola-ssg/releases/download` and set `TOLA_VERSION`.
 - `TOLA_INSTALL_DIR`: target directory; defaults to `~/.local/bin`.
 - `TOLA_LIBC`: on Linux, choose `musl` (default) or `gnu`.
 

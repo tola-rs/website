@@ -10,8 +10,8 @@
   "html",
   attrs: (lang: page.locale.tag, "data-page-kind": page.kind),
 )[
-  #set raw(theme: code-themes.github)
-  #show raw: source => render-raw(source, page.locale.messages.code, dark-theme: code-themes.github-dark)
+  #set raw(theme: code-themes.coldark-cold)
+  #show raw: source => render-raw(source, page.locale.messages.code, dark-theme: code-themes.coldark-dark)
   #show heading: source => heading-permalink(
     source,
     page.locale.messages.heading.permalink,

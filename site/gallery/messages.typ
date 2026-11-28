@@ -4,7 +4,7 @@
   en: (
     title: "Themes",
     count: "Total: {count}",
-    warningTitle: "Warning",
+    warningTitle: "Note",
     warning: "Community themes are maintained by their authors. Tola does not guarantee their availability or security; check the license before use.",
     searchPlaceholder: "Search",
     searchLabel: "Search themes",
@@ -16,7 +16,7 @@
   "zh-Hans": (
     title: "主题",
     count: "共 {count} 个",
-    warningTitle: "警告",
+    warningTitle: "注意",
     warning: "社区主题由社区维护；Tola 不保证其可用性和安全性，使用前请检查许可证。",
     searchPlaceholder: "搜索",
     searchLabel: "搜索主题",

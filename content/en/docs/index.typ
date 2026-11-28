@@ -1,6 +1,6 @@
 #import "@tola/source:0.0.0": tola-meta
 #import "@tola/address:0.0.0": output-url
-#import "@tola-modules/docs:0.0.0": current-page, doc-cards, sections
+#import "@tola-modules/docs:0.0.0": callout, current-page, doc-cards, sections
 
 #tola-meta((
   title: "Documentation",
@@ -9,6 +9,10 @@
 ))
 
 #title()
+
+#callout(kind: "warning", title: "Work in progress")[
+  This documentation is still being written and may change substantially.
+]
 
 This section covers everything needed to build, customize, and deploy static sites with Tola. If you are new, start with #link("/docs/start/overview/")[Overview] and #link("/docs/start/quick-start/")[Quick start]. To look up configuration fields or package signatures directly, go to #link("/docs/reference/")[Reference].
 

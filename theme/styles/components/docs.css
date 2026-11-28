@@ -30,7 +30,7 @@
     @apply inline-block rounded-xs border border-line bg-surface px-2 py-0.5 text-sm no-underline transition-colors hover:border-accent;
   }
   .prose-page .reference-exports a > code {
-    @apply bg-transparent p-0 text-inherit;
+    @apply border-0 bg-transparent p-0 text-inherit;
   }
 
   .prose-page .ref-meta-line {

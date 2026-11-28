@@ -111,13 +111,7 @@
       "data-title": title,
       "data-description": description,
     ),
-    {
-      if signature != "" {
-        _preview-signature(signature)
-      }
-      html.elem("span", attrs: (class: "link-preview-tip", "aria-hidden": "true"))
-    },
+    if signature == "" { [] } else { _preview-signature(signature) },
   )
-  let connector = html.elem("span", attrs: (class: "link-preview-connector", "aria-hidden": "true"))
-  html.elem("a", attrs: attrs, element.body + card + connector)
+  html.elem("a", attrs: attrs, element.body + card)
 }

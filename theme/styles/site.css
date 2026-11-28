@@ -86,7 +86,8 @@
   transition:
     color 200ms ease,
     background-size 340ms cubic-bezier(0.22, 1, 0.36, 1);
-  &:is(:hover, :focus-visible) {
+  &:is(:hover, :focus-visible),
+  &:where(a:is(:hover, :focus-visible) > *) {
     color: var(--accent-hover);
     background-size: 100% 2px, 100% 1px;
   }

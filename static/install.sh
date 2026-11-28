@@ -1,12 +1,13 @@
 #!/bin/sh
 set -eu
 
-REPO="tola-rs/tola-ssg"
+GITHUB_RELEASES="https://github.com/tola-rs/tola-ssg/releases/download"
+DOWNLOAD_BASE_URL="${TOLA_DOWNLOAD_BASE_URL:-https://releases.tola.build}"
 REQUESTED_VERSION="${TOLA_VERSION:-}"
 REQUESTED_LIBC="${TOLA_LIBC:-}"
 SKIP_CHECKSUM="${TOLA_SKIP_CHECKSUM:-0}"
 TMP_DIR=""
-TMP_DEST=""
+STAGE_DIR=""
 
 say() {
   printf '%s\n' "$*"
@@ -18,8 +19,8 @@ err() {
 }
 
 cleanup() {
-  if [ -n "$TMP_DEST" ] && [ -e "$TMP_DEST" ]; then
-    rm -f "$TMP_DEST"
+  if [ -n "$STAGE_DIR" ] && [ -d "$STAGE_DIR" ]; then
+    rm -rf "$STAGE_DIR"
   fi
   if [ -n "$TMP_DIR" ] && [ -d "$TMP_DIR" ]; then
     rm -rf "$TMP_DIR"
@@ -44,34 +45,20 @@ download() {
   url="$1"
   dest="$2"
   if command -v curl >/dev/null 2>&1; then
-    curl --proto '=https' --tlsv1.2 -fsSL --retry 3 --retry-delay 1 "$url" -o "$dest"
+    if [ -t 2 ]; then set -- --progress-bar; else set -- --silent; fi
+    curl --proto '=https' --tlsv1.2 -fSL "$@" --retry 3 --retry-delay 1 \
+      --connect-timeout 15 --speed-limit 1 --speed-time 30 -o "$dest" "$url"
   elif command -v wget >/dev/null 2>&1; then
     if wget --help 2>&1 | grep -q -- '--https-only'; then
-      wget --https-only --secure-protocol=TLSv1_2 -q --tries=3 -O "$dest" "$url"
+      if [ -t 2 ]; then set -- --show-progress; else set --; fi
+      wget --https-only --secure-protocol=TLSv1_2 -q "$@" --timeout=30 --tries=3 -O "$dest" "$url"
     else
-      wget -q -O "$dest" "$url"
+      if [ -t 2 ]; then set --; else set -- -q; fi
+      wget "$@" -T 30 -O "$dest" "$url"
     fi
   else
     err "curl or wget is required to download Tola"
   fi
-}
-
-resolve_latest_tag() {
-  latest_url="https://github.com/$REPO/releases/latest"
-  if command -v curl >/dev/null 2>&1; then
-    effective="$(curl --proto '=https' --tlsv1.2 -fsSL --retry 3 --retry-delay 1 -o /dev/null -w '%{url_effective}' "$latest_url")"
-  elif command -v wget >/dev/null 2>&1; then
-    if wget --help 2>&1 | grep -q -- '--https-only'; then
-      effective="$(wget --https-only --secure-protocol=TLSv1_2 --max-redirect=0 "$latest_url" 2>&1 | awk 'tolower($1) == "location:" { print $2 }' | tail -n 1 | tr -d '\r')"
-    else
-      effective="$(wget -q --server-response --spider "$latest_url" 2>&1 | awk 'tolower($1) == "location:" { print $2 }' | tail -n 1 | tr -d '\r')"
-    fi
-  else
-    err "curl or wget is required to resolve the latest release"
-  fi
-  tag="${effective##*/}"
-  [ -n "$tag" ] && [ "$tag" != "latest" ] || err "failed to resolve latest release tag from $latest_url"
-  printf '%s' "$tag"
 }
 
 detect_target() {
@@ -121,75 +108,187 @@ sha256_file() {
   fi
 }
 
-verify_checksum() {
-  archive_path="$1"
-  archive_name="$2"
-  checksums_path="$3"
+version_from_output() {
+  sed -n '1s/^tola \([^[:space:]][^[:space:]]*\)$/\1/p'
+}
 
-  expected="$(awk -v name="$archive_name" '{ f = $2; sub(/^\*/, "", f); if (f == name) { print tolower($1); exit } }' "$checksums_path")"
-  [ -n "$expected" ] || err "checksum entry not found for $archive_name in checksums.txt"
+version_order() {
+  LC_ALL=C left_version="$1" right_version="$2" awk '
+    function split_version(version, core, pre,    dash, count, i) {
+      if (version !~ /^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)(-[0-9A-Za-z-]+([.][0-9A-Za-z-]+)*)?([+][0-9A-Za-z-]+([.][0-9A-Za-z-]+)*)?$/) return -1
+      sub(/[+].*$/, "", version)
+      dash = index(version, "-")
+      if (!dash) {
+        split(version, core, "[.]")
+        return 0
+      }
+      split(substr(version, 1, dash - 1), core, "[.]")
+      count = split(substr(version, dash + 1), pre, "[.]")
+      for (i = 1; i <= count; i++) {
+        if (pre[i] ~ /^0[0-9]+$/) return -1
+      }
+      return count
+    }
 
-  actual="$(sha256_file "$archive_path")"
-  [ "$actual" = "$expected" ] || err "checksum mismatch for $archive_name (expected $expected, got $actual)"
+    function text_order(left, right) {
+      # Keep awk from coercing digit strings to floating point.
+      left = "x" left
+      right = "x" right
+      return (left > right) - (left < right)
+    }
+
+    function number_order(left, right,    difference) {
+      difference = length(left) - length(right)
+      if (difference) return difference
+      return text_order(left, right)
+    }
+
+    function pre_order(left, left_count, right, right_count,    i, left_number, right_number, order) {
+      if (!left_count || !right_count) return right_count - left_count
+      for (i = 1; i <= left_count && i <= right_count; i++) {
+        left_number = left[i] ~ /^[0-9]+$/
+        right_number = right[i] ~ /^[0-9]+$/
+        if (left_number != right_number) return right_number - left_number
+        if (left_number) order = number_order(left[i], right[i])
+        else order = text_order(left[i], right[i])
+        if (order) return order
+      }
+      return left_count - right_count
+    }
+
+    BEGIN {
+      left_count = split_version(ENVIRON["left_version"], left_core, left_pre)
+      right_count = split_version(ENVIRON["right_version"], right_core, right_pre)
+      if (left_count < 0 || right_count < 0) exit 1
+      for (i = 1; i <= 3; i++) {
+        order = number_order(left_core[i], right_core[i])
+        if (order) {
+          print order
+          exit
+        }
+      }
+      print pre_order(left_pre, left_count, right_pre, right_count)
+    }
+  '
+}
+
+check_install_target() {
+  if [ -L "$1" ] || { [ -e "$1" ] && [ ! -f "$1" ]; }; then
+    err "installation target must be a regular file: $1"
+  fi
+}
+
+show_path_hint() {
+  active_tola="$(command -v tola || true)"
+  if [ -n "$active_tola" ]; then
+    [ "$active_tola" -ef "$1" ] && return 0
+    printf 'warning: PATH currently selects %s when you run tola\n' "$active_tola" >&2
+  fi
+  quoted_dir="$(printf '%s' "$install_dir" | sed "s/'/'\\\\''/g")"
+  say ""
+  say "Put $install_dir first in PATH to run this installation."
+  say "  export PATH='$quoted_dir':\"\$PATH\""
+}
+
+skip_current_install() {
+  [ -z "$REQUESTED_VERSION" ] && [ -f "$install_path" ] && [ -x "$install_path" ] || return 1
+  installed_output="$("$install_path" --version 2>/dev/null)" || return 1
+  installed_version="$(printf '%s\n' "$installed_output" | version_from_output)"
+  order="$(version_order "$installed_version" "$version")" || return 1
+  case "$order" in
+    -*) return 1 ;;
+    0)
+      # An explicit Linux libc may select a different binary of the same version.
+      case "$target:$REQUESTED_LIBC" in
+        *-linux-*:?*) return 1 ;;
+      esac
+      say "Tola $installed_version is already installed at $install_path"
+      ;;
+    *) say "Tola $installed_version at $install_path is newer than $version" ;;
+  esac
+  show_path_hint "$install_path"
+  return 0
 }
 
 main() {
   need_cmd tar
   install_dir="$(resolve_install_dir)"
-
-  if [ -n "$REQUESTED_VERSION" ]; then
-    case "$REQUESTED_VERSION" in
-      v*) tag="$REQUESTED_VERSION" ;;
-      *) tag="v$REQUESTED_VERSION" ;;
-    esac
-  else
-    tag="$(resolve_latest_tag)"
-  fi
-
-  version="${tag#v}"
+  case "$install_dir" in
+    /*) ;;
+    *) install_dir="$(pwd -P)/$install_dir" ;;
+  esac
+  install_path="${install_dir%/}/tola"
+  check_install_target "$install_path"
   target="$(detect_target)"
-  archive="tola-${version}-${target}.tar.gz"
-  base_url="https://github.com/$REPO/releases/download/$tag"
+
+  base_url="${DOWNLOAD_BASE_URL%/}"
+  case "$base_url" in
+    https://?*) ;;
+    *) err "TOLA_DOWNLOAD_BASE_URL must be an HTTPS URL" ;;
+  esac
 
   TMP_DIR="$(mktemp -d)"
   trap cleanup EXIT
-  trap 'cleanup; exit 130' INT
-  trap 'cleanup; exit 143' TERM
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
 
+  version="$REQUESTED_VERSION"
+  if [ -z "$version" ]; then
+    [ "$base_url" != "$GITHUB_RELEASES" ] || err "set TOLA_VERSION when downloading from GitHub Releases"
+    download "$base_url/latest.txt" "$TMP_DIR/latest.txt" || err "failed to read $base_url/latest.txt"
+    version="$(cat "$TMP_DIR/latest.txt")"
+  fi
+  version="${version#v}"
+  version_order "$version" "$version" >/dev/null || err "invalid Tola version: $version"
+  if skip_current_install; then return; fi
+
+  tag="v$version"
   say "Downloading Tola $tag ($target)..."
-  download "$base_url/$archive" "$TMP_DIR/$archive"
+  archive="tola-${version%%+*}-${target}.tar.gz"
+  release_url="$base_url/$tag"
+  archive_url="$release_url/$archive"
+  if [ "$base_url" != "$GITHUB_RELEASES" ] || [ "$SKIP_CHECKSUM" != "1" ]; then
+    download "$release_url/checksums.txt" "$TMP_DIR/checksums.txt" || err "failed to read $release_url/checksums.txt"
+    expected="$(LC_ALL=C awk -v name="$archive" '
+      { sub(/^\*/, "", $2) }
+      $2 == name && length($1) == 64 && $1 !~ /[^0-9A-Fa-f]/ { print tolower($1); exit }
+    ' "$TMP_DIR/checksums.txt")"
+    [ -n "$expected" ] || err "checksum entry not found for $archive in checksums.txt"
+    if [ "$base_url" != "$GITHUB_RELEASES" ]; then
+      archive_url="$release_url/$expected/$archive"
+    fi
+  fi
 
+  download "$archive_url" "$TMP_DIR/$archive" || err "failed to download $archive"
   if [ "$SKIP_CHECKSUM" = "1" ]; then
     say "Skipping checksum verification (TOLA_SKIP_CHECKSUM=1)"
   else
-    download "$base_url/checksums.txt" "$TMP_DIR/checksums.txt" || err "failed to download checksums.txt (set TOLA_SKIP_CHECKSUM=1 to bypass)"
-    verify_checksum "$TMP_DIR/$archive" "$archive" "$TMP_DIR/checksums.txt"
+    actual="$(sha256_file "$TMP_DIR/$archive")"
+    [ "$actual" = "$expected" ] || err "checksum mismatch for $archive (expected $expected, got $actual)"
   fi
 
   mkdir -p "$TMP_DIR/extract"
-  tar -xzf "$TMP_DIR/$archive" -C "$TMP_DIR/extract"
+  tar -xzf "$TMP_DIR/$archive" -C "$TMP_DIR/extract" || err "failed to extract $archive"
 
   bin_src="$(find "$TMP_DIR/extract" -type f -name tola | head -n 1)"
   [ -n "$bin_src" ] || err "tola binary not found in $archive"
 
   mkdir -p "$install_dir"
-  TMP_DEST="$install_dir/.tola.tmp.$$"
-  cp "$bin_src" "$TMP_DEST"
-  chmod 755 "$TMP_DEST"
-  mv -f "$TMP_DEST" "$install_dir/tola"
-  TMP_DEST=""
+  STAGE_DIR="$(mktemp -d "$install_dir/.tola-install.XXXXXXXX")"
+  staged_binary="$STAGE_DIR/tola"
+  cp "$bin_src" "$staged_binary"
+  chmod 755 "$staged_binary"
+  version_output="$("$staged_binary" --version)" || err "downloaded Tola $tag could not run on $target"
+  actual_version="$(printf '%s\n' "$version_output" | version_from_output)"
+  [ "$actual_version" = "$version" ] || err "expected Tola $version, got ${actual_version:-unknown version}"
 
-  say "Installed to $install_dir/tola"
-  "$install_dir/tola" --version || true
+  # Recheck in case another installer finished during the download.
+  check_install_target "$install_path"
+  if skip_current_install; then return; fi
+  mv -f "$staged_binary" "$install_path" || err "failed to replace $install_path"
 
-  case ":${PATH:-}:" in
-    *":$install_dir:"*) ;;
-    *)
-      say ""
-      say "Add $install_dir to your PATH to run \`tola\` directly:"
-      say "  export PATH=\"$install_dir:\$PATH\""
-      ;;
-  esac
+  say "Tola installed successfully at $install_path"
+  show_path_hint "$install_path"
 }
 
 main "$@"

@@ -1,25 +1,16 @@
 @layer components {
-  :where(a[data-link-preview]) {
-    position: relative;
-    --link-preview-gap: 0.75rem;
-    --link-preview-stroke: color-mix(in srgb, var(--muted) 70%, var(--line));
-  }
-
-  .link-preview-card,
-  .link-preview-connector {
-    position: absolute;
-    inset-block-start: 100%;
-    left: 50%;
-    translate: -50% 0;
+  .link-preview-card {
+    /* Keep the preview on screen without CSS anchor positioning. */
+    position: fixed;
+    inset-inline: 0.75rem;
+    inset-block-end: 1rem;
+    margin-inline: auto;
     z-index: 25;
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
     transition: opacity 120ms ease 0ms, visibility 0ms linear 120ms;
-  }
 
-  .link-preview-card {
-    margin-block-start: var(--link-preview-gap);
     box-sizing: border-box;
     inline-size: min(19rem, calc(100vw - 2rem));
     padding: 0.65rem 0.85rem;
@@ -35,14 +26,6 @@
     overflow-wrap: anywhere;
   }
 
-  .link-preview-connector {
-    inline-size: 100%;
-    block-size: var(--link-preview-gap);
-    background: linear-gradient(var(--link-preview-stroke) 0 0) center / 1.5px 100% no-repeat;
-  }
-
-  .link-preview-tip { display: none; }
-
   .link-preview-card::before {
     content: attr(data-title);
     display: block;
@@ -56,11 +39,7 @@
 
   .link-preview-signature {
     display: block;
-    margin-block-start: 0.375rem;
-    padding: 0.35rem 0.5rem;
-    border: 1px solid var(--line);
-    border-radius: 0.25rem;
-    background: var(--code-block-bg);
+    margin-block-start: 0.5rem;
     color: var(--text);
     font: 400 0.75rem / 1.45 var(--font-mono);
     white-space: pre-wrap;
@@ -79,17 +58,17 @@
   .link-preview-card:not([data-description=""])::after {
     content: attr(data-description);
     display: block;
-    margin-block-start: 0.25rem;
+    margin-block-start: 0.5rem;
   }
 
-  a[data-link-preview]:focus-visible > :is(.link-preview-card, .link-preview-connector) {
+  a[data-link-preview]:focus-visible > .link-preview-card {
     opacity: 1;
     visibility: visible;
     transition: opacity 140ms ease 0ms, visibility 0ms linear 0ms;
   }
 
   @media (any-hover: hover) {
-    :where(:root:not([data-link-preview-scrolled])) a[data-link-preview]:hover > :is(.link-preview-card, .link-preview-connector) {
+    :where(:root:not([data-link-preview-scrolled])) a[data-link-preview]:hover > .link-preview-card {
       opacity: 1;
       visibility: visible;
       transition: opacity 140ms ease 260ms, visibility 0ms linear 260ms;
@@ -99,56 +78,17 @@
   @supports (anchor-scope: --link-preview) and (position-area: block-end span-all) {
     :where(a[data-link-preview]) {
       anchor-name: --link-preview;
-      anchor-scope: --link-preview, --link-preview-label, --link-preview-card;
+      anchor-scope: --link-preview;
     }
 
-    :where(a[data-link-preview] > code:only-of-type) { anchor-name: --link-preview-label; }
-
     .link-preview-card {
-      position: fixed;
-      inset: auto;
-      inset-inline: 0.75rem;
-      translate: none;
+      inset-block-end: auto;
+      margin-inline: 0;
+      margin-block-start: 0.75rem;
       position-anchor: --link-preview;
-      anchor-name: --link-preview-card;
       position-area: block-end span-all;
       position-try-fallbacks: flip-block;
       justify-self: anchor-center;
-    }
-
-    .link-preview-connector {
-      position: fixed;
-      inset: auto;
-      top: min(anchor(--link-preview-label bottom, anchor(--link-preview bottom)), anchor(--link-preview-card bottom));
-      bottom: min(anchor(--link-preview-label top, anchor(--link-preview top)), anchor(--link-preview-card top));
-      left: anchor(--link-preview-label center, anchor(--link-preview center));
-      inline-size: anchor-size(--link-preview inline, 1.5rem);
-      block-size: auto;
-    }
-
-    @supports (container-type: anchored) {
-      .link-preview-card { container-type: anchored; }
-
-      .link-preview-tip {
-        display: block;
-        position: fixed;
-        top: anchor(--link-preview-card top);
-        left: anchor(--link-preview-label center, anchor(--link-preview center));
-        width: 0.5rem;
-        height: 0.375rem;
-        translate: -50% -100%;
-        background: var(--link-preview-stroke);
-        clip-path: polygon(0 0, 50% 62%, 100% 0, 100% 38%, 50% 100%, 0 38%);
-        pointer-events: none;
-      }
-
-      @container anchored(fallback: flip-block) {
-        .link-preview-tip {
-          top: anchor(--link-preview-card bottom);
-          translate: -50% 0;
-          rotate: 180deg;
-        }
-      }
     }
   }
 }

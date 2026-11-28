@@ -27,8 +27,8 @@ cache-busting = true
 # Gallery screenshots and script.
 trees = [{ source = "static/web-assets", url-prefix = "/assets" }]
 files = [
-    { source = "static/install.sh", url = "/install.sh" },
-    { source = "static/install.ps1", url = "/install.ps1" },
+    { source = "static/install.sh", url = "/install.sh", minify = false },
+    { source = "static/install.ps1", url = "/install.ps1", minify = false },
 ]
 
 [vendor]

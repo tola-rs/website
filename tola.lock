@@ -1,6 +1,6 @@
 [modules.docs]
 path = "theme"
-tree_sha256 = "3a25221b3c61707bb3ff70809fa1398c1a05b7085b46956816b1e009515ed53c"
+tree_sha256 = "e4123946fcfa74225f5bfadb6d2d57d55cf9cdf15e7ec797593a20b4e48fe9ac"
 
 [modules.docs.modules.tailwind]
 git = "https://github.com/tola-rs/modules.git"
